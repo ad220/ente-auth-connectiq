@@ -2,7 +2,10 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-class AuthApp extends Application.AppBase {
+const SYNC_PAGE_URL = "https://auth.ad220.fr";
+
+
+class AuthApp extends Application.AppBase { 
 
     function initialize() {
         AppBase.initialize();

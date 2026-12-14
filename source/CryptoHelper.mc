@@ -78,4 +78,15 @@ module CryptoHelper {
         return t;
     }
 
+    function genIdB32(pub as Bytes) as String {
+        var h = CryptoHelper.hash(pub, Crypto.HASH_SHA256);
+        var id = "";
+
+        for (var i=0; i<8; i++) {
+            var byte = h[i] & 0x1F;
+            id += byte < 26 ? 'A' + byte : byte - 24;
+        }
+        return id;
+    }
+
 }
