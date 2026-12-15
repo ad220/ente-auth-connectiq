@@ -3,4 +3,8 @@
 
     <string id="OpenVault">Open vault</string>
     <string id="SyncVault">Sync with Ente</string>
+
+    <string id="EnterPin">Enter PIN</string>
+    <string id="ConfirmPin">Confirm</string>
+
 </strings>

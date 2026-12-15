@@ -3,6 +3,7 @@ import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Math;
 import Toybox.Communications;
+import Toybox.Timer;
 
 using Toybox.Cryptography as Crypto;
 using Helper.Screen as Screen;
@@ -10,9 +11,12 @@ using Helper.Screen as Screen;
 
 class SyncView extends WatchUi.View {
 
-    private var matrix as Array<ByteArray>?;
+    private var matrix as Array<String>?;
+    private var vault as ByteArray?;
+    private var pin as String?;
 
     private var keyPair as Crypto.KeyPair;
+    private var fetchTimer as Timer.Timer;
     private var id as String;
 
 
@@ -32,8 +36,10 @@ class SyncView extends WatchUi.View {
 
         self.id = CryptoHelper.genIdB32(pub);
 
+        var request = SYNC_PAGE_URL + "/#" + id;
+        System.println(request);
         Communications.makeWebRequest(
-            SYNC_PAGE_URL + "/pair/" + id, 
+            request, 
             {"pub" => pub64},
             {
                 :method       => Communications.HTTP_REQUEST_METHOD_POST,
@@ -43,16 +49,103 @@ class SyncView extends WatchUi.View {
             },
             method(:onRegister)
         );
+
+        self.fetchTimer = new Timer.Timer();
+        self.fetchTimer.start(method(:fetch), 1000, true);
+    }
+
+    function fetch() as Void {
+        Communications.makeWebRequest(
+            SYNC_PAGE_URL + "/api/sync/" + id, 
+            null,
+            {
+                :method       => Communications.HTTP_REQUEST_METHOD_GET,
+            },
+            method(:onFetch)
+        );
     }
 
     function onRegister(responseCode as Number, data as Dictionary) as Void {
         if (responseCode == 200) {
             System.println(data);
+
+            self.matrix = data["matrix"] as Array<String>?;
+            requestUpdate();
         }
         else {
             System.println("Response: " + responseCode);
         }
+    }
 
+    function onFetch(responseCode as Number, data as Dictionary) as Void {
+        if (responseCode != 200) {
+            System.println("Response: " + responseCode);
+            return;
+        }
+
+        System.println(data);
+
+        var ct = data["ct"] as String?;
+        if (ct == null) { throw new Exception(); }
+        ct = CryptoHelper.decodeBase64(ct);
+
+        var iv = data["iv"] as String?;
+        if (iv == null) { throw new Exception(); }
+        iv = CryptoHelper.decodeBase64(iv);
+
+        var mac = data["mac"] as String?;
+        if (mac == null) { throw new Exception(); }
+        mac = CryptoHelper.decodeBase64(mac);
+
+        var pub = data["pubKey"] as String?;
+        if (pub == null) { throw new Exception(); }
+        pub = CryptoHelper.decodeBase64(pub);
+
+        // issue in the ciq sdk ? only accepts HASH_* constants
+        // instead of documented KEY_PAIR_ELLIPTIC_CURVE_*
+        var pubKey = Crypto.createPublicKey(Crypto.HASH_SHA256, pub);
+        var keyAgt = new Crypto.KeyAgreement({
+            :protocol => Crypto.KEY_AGREEMENT_ECDH,
+            :privateKey => keyPair.getPrivateKey(),
+        });
+        keyAgt.addKey(pubKey);
+
+        var secret = keyAgt.generateSecret();
+        var keys = CryptoHelper.hkdfSha256(secret, iv, []b, 64);
+        var macPayload = []b;
+        macPayload.addAll(keyPair.getPublicKey().getBytes() as ByteArray);
+        macPayload.addAll(pub);
+        macPayload.addAll(iv);
+        macPayload.addAll(ct);
+        
+        if (!mac.equals(CryptoHelper.hmacSha256(keys.slice(32, 64), macPayload)))
+            { throw new Exception(); }
+        
+        var cipher = CryptoHelper.aes256(keys.slice(0, 32), iv);
+        self.vault = cipher.decrypt(ct);
+
+        // var view = new NumKeyboard(Rez.Strings.EnterPin);
+        // pushView(view, new NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
+        // fetchTimer.stop();
+    }
+
+    function onPinOnce(pin as String) as Void {
+        self.pin = pin;
+        
+        var view = new NumKeyboard(Rez.Strings.ConfirmPin);
+        pushView(view, new NumKeyboardDlgt(view, method(:onPinTwice)), SLIDE_LEFT);
+    }
+
+    function onPinTwice(pin as String) as Void {
+        if (self.pin != pin) { popView(SLIDE_RIGHT); }
+        var vault = new Vault([]b, pin);
+        switchToView(new LoadingView(null, null, vault, method(:onPinProcessed)), new LoadingDlgt(), SLIDE_LEFT);
+    }
+
+    function onPinProcessed(vault as Vault) as Void {
+        vault.sync(self.vault as ByteArray);
+        popView(SLIDE_IMMEDIATE);
+        popView(SLIDE_RIGHT);
     }
 
 
@@ -64,54 +157,32 @@ class SyncView extends WatchUi.View {
         }
         View.onUpdate(dc);
 
-        // if (!qr.isReady()) {
-        //     var width = dc.getWidth();
-        //     var height = dc.getHeight();
-
-        //     dc.drawBitmap(0.4*width, 0.4*height, loadResource(Rez.Drawables.LoadingQR) as BitmapType);
-            
-        //     var progress = 0;
-        //     if (GFMath.GEN_POLYS.size()<29) {
-        //         GFMath.initNextGenPoly();
-        //         progress = GFMath.GEN_POLYS.size()/29.0;
-        //     } else {
-        //         progress = qr.compute();
-        //     }
-            
-        //     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        //     dc.drawRoundedRectangle(0.25*width, 0.64*height, 0.5*width, 0.06*height, 0xFF);
-        //     dc.fillRoundedRectangle(0.26*width, 0.65*height, 0.48*width*progress, 0.04*height, 0xFF);
-
-        //     if (Array has :sort) {
-        //         requestUpdate();
-        //     } else {
-        //         var timer = new Timer.Timer();
-        //         timer.start(method(:update), 500, false);
-        //     }
-        //     return;
-        // }
-
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_WHITE);
         dc.clear();
 
+        if (matrix == null) { return; }
+
         var size = matrix.size();
-        var yText = Helper.Screen.HEIGHT - 0.75 * Helper.Screen.HEIGHT;
-        var qrSize = 2.0/5 * ( 2.0*yText + Math.sqrt(5*Screen.HEIGHT*Screen.HEIGHT - yText*yText));
+        var yText = 0.1 * Helper.Screen.HEIGHT;
+        var qrSize = 2.0/5 * ( 2*yText + Math.sqrt(1.25 * Screen.HEIGHT*Screen.HEIGHT - yText*yText));
         var pixelSize = (qrSize/size - 0.1).toNumber();
         var xStart = (Screen.WIDTH - (size*pixelSize))/2;
         
         var x;
-        var y = 2 * Screen.HEIGHT - qrSize - yText;
+        var y = 0.52 * Screen.HEIGHT - qrSize + yText;
         for (var i=0; i<size; i++) {
+            var row = matrix[i].toCharArray();
             x = xStart;
             for (var j=0; j<size; j++) {
-                if (matrix[i][j] != 0) {
+                if (row[j] != '0') {
                     dc.fillRectangle(x, y, pixelSize, pixelSize);
                 }
                 x += pixelSize;
             }
             y += pixelSize;
         }
+
+        dc.drawText(0.5 * Screen.WIDTH, 0.7 * Screen.HEIGHT, Graphics.FONT_MEDIUM, id, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }
 

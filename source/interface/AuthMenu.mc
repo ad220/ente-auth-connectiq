@@ -1,5 +1,6 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.Application;
 
 class AuthMenu extends WatchUi.Menu2 {
 
@@ -16,6 +17,8 @@ class AuthMenu extends WatchUi.Menu2 {
 
 class AuthMenuDlgt extends WatchUi.Menu2InputDelegate {
 
+    private var store as ByteArray?;
+
     public function initialize() {
         Menu2InputDelegate.initialize();
     }
@@ -25,7 +28,30 @@ class AuthMenuDlgt extends WatchUi.Menu2InputDelegate {
     }
 
     public function open() as Void {
-        pushView(new PinView(), new PinDlgt(), SLIDE_LEFT);
+        store = Application.Storage.getValue("store") as ByteArray?;
+        if (store == null or store.size() < 72) { return; }
+
+        var view = new NumKeyboard(Rez.Strings.EnterPin);
+        pushView(view, new NumKeyboardDlgt(view, method(:onPinEntered)), SLIDE_LEFT);
+    }
+
+    public function onPinEntered(pin as String) as Void {
+        var vault = new Vault(store as ByteArray, pin);
+        store = null;
+        switchToView(
+            new LoadingView(null, null, vault, method(:onPinProcessed)),
+            new LoadingDlgt(), SLIDE_LEFT
+        );
+    }
+
+    public function onPinProcessed(vault as Vault) as Void {
+        // TODO: handle exception
+        var vaultBytes = vault.unlock();
+        var providers = Vault.processVault(vaultBytes);
+
+        // switchToView(
+        //     new VaultView(providers), new VaultDlgt, SLIDE_LEFT
+        // );
     }
 
     public function sync() as Void {
