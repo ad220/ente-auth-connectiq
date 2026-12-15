@@ -65,7 +65,7 @@ class NumKeyboardDlgt extends WatchUi.BehaviorDelegate {
         if (state == :stateSelected) {
 
             var val = button.getValue();
-            if (val != 'v') { num += val; }
+            if (val != '<') { num += val; }
             else {
                 var len = num.length();
                 if (len > 0) { num = num.substring(0, len - 1) as String; }

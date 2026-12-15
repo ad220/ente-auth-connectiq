@@ -49,12 +49,13 @@ class LoadingView extends WatchUi.View {
         }
     }
 
-    public function onUpdate(dc as Dc) as Void {      
+    public function onUpdate(dc as Dc) as Void {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
+        View.onUpdate(dc);
 
         var progress = process.update();
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(0.25 * Screen.WIDTH, 0.64 * Screen.HEIGHT,
             0.5 * Screen.WIDTH, 0.06 * Screen.HEIGHT, 0xFF);
         dc.fillRoundedRectangle(0.26 * Screen.WIDTH, 0.65 * Screen.HEIGHT,
