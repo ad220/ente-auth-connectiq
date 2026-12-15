@@ -21,7 +21,7 @@ class AuthApp extends Application.AppBase {
 
     // Return the initial view of your application here
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [ new AuthView() ];
+        return [ new AuthMenu(), new AuthMenuDlgt() ];
     }
 
 }
