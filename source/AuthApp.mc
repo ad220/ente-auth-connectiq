@@ -1,8 +1,23 @@
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.Graphics;
 
 const SYNC_PAGE_URL = "https://auth.ad220.fr";
+
+module Helper {
+    module UI {
+        const THEME_COLOR_BG        = Graphics.COLOR_BLACK;
+        const THEME_COLOR_TXT       = Graphics.COLOR_WHITE;
+        const THEME_COLOR_PRIM      = 0xAA55FF;
+        const THEME_COLOR_SECOND    = Graphics.COLOR_BLUE;
+        const THEME_COLOR_ERROR     = Graphics.COLOR_RED;
+
+        const THEME_FONT_SMALL      = WatchUi.loadResource(Rez.Fonts.Small) as FontResource;
+        const THEME_FONT_MEDIUM     = WatchUi.loadResource(Rez.Fonts.Medium) as FontResource;
+        const THEME_FONT_LARGE      = WatchUi.loadResource(Rez.Fonts.Large) as FontResource;
+    }
+}
 
 
 class AuthApp extends Application.AppBase {

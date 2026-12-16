@@ -68,6 +68,9 @@ class SyncView extends WatchUi.View {
     }
 
     function onError(msg as ResourceId, code as String or Number) as Void {
+        if (fetchTimer != null)     { fetchTimer.stop(); }
+        if (fetchTimeout != null)   { fetchTimeout.stop(); }
+
         switchToView(
             new UI.NotifView(loadResource(msg) as String + code, UI.NOTIF_ERROR),
             new UI.NotifDlgt(),
@@ -185,10 +188,7 @@ class SyncView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
-        dc.setColor(UI.THEME_COLOR_TXT, UI.THEME_COLOR_BG);
-        dc.clear();
-        
+        UI.enableAA(dc);     
         View.onUpdate(dc);
 
         if (matrix == null) { return; }
