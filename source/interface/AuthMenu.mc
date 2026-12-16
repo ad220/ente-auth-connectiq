@@ -2,6 +2,8 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 import Toybox.Application;
 
+using Helper.UI as UI;
+
 class AuthMenu extends WatchUi.Menu2 {
 
     public function initialize() {
@@ -31,16 +33,16 @@ class AuthMenuDlgt extends WatchUi.Menu2InputDelegate {
         store = Application.Storage.getValue("store") as ByteArray?;
         if (store == null or store.size() < 72) { return; }
 
-        var view = new NumKeyboard(Rez.Strings.EnterPin);
-        pushView(view, new NumKeyboardDlgt(view, method(:onPinEntered)), SLIDE_LEFT);
+        var view = new UI.NumKeyboard(Rez.Strings.EnterPin);
+        pushView(view, new UI.NumKeyboardDlgt(view, method(:onPinEntered)), SLIDE_LEFT);
     }
 
     public function onPinEntered(pin as String) as Void {
         var vault = new Vault(store as ByteArray, pin);
         store = null;
         switchToView(
-            new LoadingView(null, null, vault, method(:onPinProcessed)),
-            new LoadingDlgt(), SLIDE_LEFT
+            new UI.LoadingView(null, null, vault, method(:onPinProcessed)),
+            new UI.LoadingDlgt(), SLIDE_LEFT
         );
     }
 

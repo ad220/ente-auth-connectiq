@@ -7,6 +7,7 @@ import Toybox.Timer;
 
 using Toybox.Cryptography as Crypto;
 using Helper.Screen as Screen;
+using Helper.UI as UI;
 
 
 class SyncView extends WatchUi.View {
@@ -131,21 +132,21 @@ class SyncView extends WatchUi.View {
 
         System.println(self.vault);
 
-        var view = new NumKeyboard(Rez.Strings.EnterPin);
-        pushView(view, new NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
+        var view = new UI.NumKeyboard(Rez.Strings.EnterPin);
+        pushView(view, new UI.NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
     }
 
     function onPinOnce(pin as String) as Void {
         self.pin = pin;
         
-        var view = new NumKeyboard(Rez.Strings.ConfirmPin);
-        pushView(view, new NumKeyboardDlgt(view, method(:onPinTwice)), SLIDE_LEFT);
+        var view = new UI.NumKeyboard(Rez.Strings.ConfirmPin);
+        pushView(view, new UI.NumKeyboardDlgt(view, method(:onPinTwice)), SLIDE_LEFT);
     }
 
     function onPinTwice(pin as String) as Void {
         if (self.pin != pin) { popView(SLIDE_RIGHT); }
         var vault = new Vault([]b, pin);
-        switchToView(new LoadingView(null, null, vault, method(:onPinProcessed)), new LoadingDlgt(), SLIDE_LEFT);
+        switchToView(new UI.LoadingView(null, null, vault, method(:onPinProcessed)), new UI.LoadingDlgt(), SLIDE_LEFT);
     }
 
     function onPinProcessed(vault as Vault) as Void {
