@@ -125,7 +125,8 @@ module CryptoHelper {
         return id;
     }
 
-    function decodeBase64(str as String) as ByteArray {
+    function decodeBase64(str as String?) as ByteArray {
+        if (str == null) { throw new Lang.Exception(); }
         return StringUtil.convertEncodedString(str, {
             :fromRepresentation => StringUtil.REPRESENTATION_STRING_BASE64,
             :toRepresentation   => StringUtil.REPRESENTATION_BYTE_ARRAY

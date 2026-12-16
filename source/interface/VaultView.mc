@@ -6,7 +6,7 @@ import Toybox.Timer;
 class VaultView extends WatchUi.Menu2 {
 
     var providers as Array<Provider>;
-    var updateTimer as Timer.Timer;
+    (:initialized) var updateTimer as Helper.TimerPool.Callback;
 
     public function initialize(providers as Array<Provider>) {
         Menu2.initialize({
@@ -19,10 +19,11 @@ class VaultView extends WatchUi.Menu2 {
         for (var i=0; i<size; i++) {
             Menu2.addItem(new MenuItem("", "", null, null));
         }
+    }
 
-        self.updateTimer = new Timer.Timer();
-        self.updateTimer.start(method(:update), 30000, true);
-        // update();
+    public function onShow() as Void {
+        update();
+        updateTimer = getApp().timer.start(method(:update), 30000, true);
     }
 
     public function update() as Void {
@@ -33,6 +34,11 @@ class VaultView extends WatchUi.Menu2 {
             item.setLabel(provider.getTOTP());
             item.setSubLabel(provider.issuer);
         }
+        requestUpdate();
+    }
+
+    public function onHide() as Void {
+        updateTimer.stop();
     }
 }
 
@@ -40,5 +46,9 @@ class VaultDlgt extends WatchUi.Menu2InputDelegate {
 
     public function initialize() {
         Menu2InputDelegate.initialize();
+    }
+
+    public function onBack() {
+        popView(SLIDE_RIGHT);
     }
 }

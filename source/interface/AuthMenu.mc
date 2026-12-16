@@ -47,9 +47,13 @@ class AuthMenuDlgt extends WatchUi.Menu2InputDelegate {
     }
 
     public function onPinProcessed(vault as Vault) as Void {
-        // TODO: handle exception
-        var vaultBytes = vault.unlock();
-        var providers = Vault.processVault(vaultBytes);
+        try { vault = vault.unlock(); }
+        catch (ex) {
+            var notif = new UI.NotifView(Rez.Strings.ErrorPin, UI.NOTIF_ERROR);
+            switchToView(notif, new UI.NotifDlgt(), SLIDE_DOWN);
+            return;
+        }
+        var providers = Vault.processVault(vault);
 
         switchToView(
             new VaultView(providers), new VaultDlgt(), SLIDE_LEFT

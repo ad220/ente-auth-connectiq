@@ -5,10 +5,16 @@ import Toybox.WatchUi;
 const SYNC_PAGE_URL = "https://auth.ad220.fr";
 
 
-class AuthApp extends Application.AppBase { 
+class AuthApp extends Application.AppBase {
+
+    (:api5)     const TIMER_PERIOD = 1000;
+    (:not_api5) const TIMER_PERIOD = 250;
+    var timer as Helper.TimerPool.Controller;
 
     function initialize() {
         AppBase.initialize();
+
+        self.timer = new Helper.TimerPool.Controller(TIMER_PERIOD);
     }
 
     // onStart() is called on application start up
@@ -17,7 +23,12 @@ class AuthApp extends Application.AppBase {
 
     // onStop() is called when your application is exiting
     function onStop(state as Dictionary?) as Void {
+        timer.stopAll();
+        timer = nullObject() as Helper.TimerPool.Controller;
     }
+
+    (:inline :typecheck(false))
+    function nullObject() as Object? { return null; }
 
     // Return the initial view of your application here
     function getInitialView() as [Views] or [Views, InputDelegates] {

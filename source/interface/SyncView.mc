@@ -15,21 +15,28 @@ class SyncView extends WatchUi.View {
     private var matrix as Array<String>?;
     private var vault as ByteArray?;
     private var pin as String?;
+    private var fetchTimer as Helper.TimerPool.Callback?;
+    private var fetchTimeout as Helper.TimerPool.Callback?;
 
-    private var keyPair as Crypto.KeyPair;
-    private var fetchTimer as Timer.Timer;
-    private var id as String;
+    (:initialized) private var keyPair as Crypto.KeyPair;
+    (:initialized) private var id as String;
 
 
     public function initialize() {
         View.initialize();
 
-        // register
+        register();
+    }
+
+    (:inline)
+    function register() as Void {
+        // register publicKey and derivated id to sync service
+
         self.keyPair = new Crypto.KeyPair({
             :algorithm => Crypto.KEY_PAIR_ELLIPTIC_CURVE_SECP256R1,
             :privateKey => Crypto.randomBytes(32),
         });
-        var pub = keyPair.getPublicKey().getBytes();
+        var pub = keyPair.getPublicKey().getBytes() as Bytes;
         var pub64 = StringUtil.convertEncodedString(pub, {
             :fromRepresentation => StringUtil.REPRESENTATION_BYTE_ARRAY,
             :toRepresentation => StringUtil.REPRESENTATION_STRING_BASE64,
@@ -50,62 +57,59 @@ class SyncView extends WatchUi.View {
             },
             method(:onRegister)
         );
-
-        self.fetchTimer = new Timer.Timer();
-        self.fetchTimer.start(method(:fetch), 1000, true);
     }
 
     function fetch() as Void {
         Communications.makeWebRequest(
-            SYNC_PAGE_URL + "/api/sync/" + id, 
-            null,
-            {
-                :method       => Communications.HTTP_REQUEST_METHOD_GET,
-            },
+            SYNC_PAGE_URL + "/api/sync/" + id, null,
+            { :method       => Communications.HTTP_REQUEST_METHOD_GET },
             method(:onFetch)
         );
     }
 
-    function onRegister(responseCode as Number, data as Dictionary) as Void {
-        if (responseCode == 200) {
-            System.println(data);
+    function onError(msg as ResourceId, code as String or Number) as Void {
+        switchToView(
+            new UI.NotifView(loadResource(msg) as String + code, UI.NOTIF_ERROR),
+            new UI.NotifDlgt(),
+            SLIDE_DOWN
+        );
+    }
 
-            self.matrix = data["matrix"] as Array<String>?;
-            requestUpdate();
+    function onRegister(responseCode as Number, data as Dictionary) as Void {
+        if (responseCode != 200) {
+            onError(Rez.Strings.ErrorQR, responseCode);
+            return;
         }
-        else {
-            System.println("Response: " + responseCode);
-        }
+
+        self.matrix = data["matrix"] as Array<String>?;
+        requestUpdate();
+
+        var timer = getApp().timer;
+        fetchTimer      = timer.start(method(:fetch), 2000, true);
+        fetchTimeout    = timer.start(method(:onTimeout), 300000, false);
+    }
+
+    function onTimeout() as Void {
+        onError(Rez.Strings.ErrorTO, "");
     }
 
     function onFetch(responseCode as Number, data as Dictionary) as Void {
         if (responseCode != 200) {
-            System.println("Response: " + responseCode);
+            // 404 is returned as long as the user is not logged in
+            if (responseCode == 404) { return; }
+
+            onError(Rez.Strings.ErrorFetch, responseCode);
             return;
         }
 
-        fetchTimer.stop();
-        System.println(data);
+        if (fetchTimer != null)     { fetchTimer.stop(); }
+        if (fetchTimeout != null)   { fetchTimeout.stop(); }
 
-        var ct = data["ct"] as String?;
-        if (ct == null) { throw new Exception(); }
-        ct = CryptoHelper.decodeBase64(ct);
-
-        var iv = data["iv"] as String?;
-        if (iv == null) { throw new Exception(); }
-        iv = CryptoHelper.decodeBase64(iv);
-
-        var mac = data["mac"] as String?;
-        if (mac == null) { throw new Exception(); }
-        mac = CryptoHelper.decodeBase64(mac);
-
-        var pub = data["pubKey"] as String?;
-        if (pub == null) { throw new Exception(); }
-        pub = CryptoHelper.decodeBase64(pub);
-
-        System.println("iv:     " + [iv, iv.size()]);
-        System.println("mac:    " + [mac, mac.size()]);
-        System.println("pub:    " + [pub, pub.size()]);
+        // TODO: handle exception
+        var ct  = CryptoHelper.decodeBase64(data["ct"] as String?);
+        var iv  = CryptoHelper.decodeBase64(data["iv"] as String?);
+        var mac = CryptoHelper.decodeBase64(data["mac"] as String?);
+        var pub = CryptoHelper.decodeBase64(data["pubKey"] as String?);
 
         // issue in the ciq sdk ? only accepts HASH_* constants
         // instead of documented KEY_PAIR_ELLIPTIC_CURVE_*
@@ -130,8 +134,6 @@ class SyncView extends WatchUi.View {
         var cipher = CryptoHelper.aes256(keys.slice(0, 32), iv);
         self.vault = cipher.decrypt(ct);
 
-        System.println(self.vault);
-
         var view = new UI.NumKeyboard(Rez.Strings.EnterPin);
         pushView(view, new UI.NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
     }
@@ -140,11 +142,18 @@ class SyncView extends WatchUi.View {
         self.pin = pin;
         
         var view = new UI.NumKeyboard(Rez.Strings.ConfirmPin);
-        pushView(view, new UI.NumKeyboardDlgt(view, method(:onPinTwice)), SLIDE_LEFT);
+        switchToView(view, new UI.NumKeyboardDlgt(view, method(:onPinTwice)), SLIDE_LEFT);
     }
 
     function onPinTwice(pin as String) as Void {
-        if (self.pin != pin) { popView(SLIDE_RIGHT); }
+        if (!pin.equals(self.pin)) {
+            var view = new UI.NumKeyboard(Rez.Strings.EnterPin);
+            switchToView(view, new UI.NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
+            pushView(new View(), null, SLIDE_IMMEDIATE);
+            onError(Rez.Strings.ErrorPinConfirm, "");
+            return;
+        }
+
         var vault = new Vault([]b, pin);
         switchToView(new UI.LoadingView(null, null, vault, method(:onPinProcessed)), new UI.LoadingDlgt(), SLIDE_LEFT);
     }
@@ -152,44 +161,55 @@ class SyncView extends WatchUi.View {
     function onPinProcessed(vault as Vault) as Void {
         vault.sync(self.vault as ByteArray);
         popView(SLIDE_IMMEDIATE);
-        popView(SLIDE_RIGHT);
+        switchToView(new VaultView(Vault.processVault(self.vault as Bytes)),
+            new VaultDlgt(), SLIDE_LEFT);
     }
 
+    function onLayout(dc as Dc) as Void {
+        setLayout([
+            new Text({
+                :text => loadResource(Rez.Strings.ScanQR) as String + SYNC_PAGE_URL,
+                :locX => 0.500 * Screen.WIDTH,
+                :locY => 0.650 * Screen.HEIGHT,
+                :font => UI.THEME_FONT_SMALL,
+                :justification => UI.JTEXT_MID,
+            }),
+            new Text({
+                :text => id.substring(0, 4) + " " + id.substring(4, 8),
+                :locX => 0.500 * Screen.WIDTH,
+                :locY => 0.825 * Screen.HEIGHT,
+                :font => UI.THEME_FONT_MEDIUM,
+                :justification => UI.JTEXT_MID,
+            }),
+        ]);
+    }
 
-    // Update the view
     function onUpdate(dc as Dc) as Void {
-        // Call the parent onUpdate function to redraw the layout
-        if (dc has :setAntiAlias) {
-            dc.setAntiAlias(true);
-        }
-        View.onUpdate(dc);
-
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_WHITE);
+        if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
+        dc.setColor(UI.THEME_COLOR_TXT, UI.THEME_COLOR_BG);
         dc.clear();
+        
+        View.onUpdate(dc);
 
         if (matrix == null) { return; }
 
         var size = matrix.size();
-        var yText = 0.1 * Helper.Screen.HEIGHT;
-        var qrSize = 2.0/5 * ( 2*yText + Math.sqrt(1.25 * Screen.HEIGHT*Screen.HEIGHT - yText*yText));
-        var pixelSize = (qrSize/size - 0.1).toNumber();
-        var xStart = (Screen.WIDTH - (size*pixelSize))/2;
+        var yText   = 0.1 * Helper.Screen.HEIGHT;
+        var qrSize  = 2.0/5 * ( 2*yText + Math.sqrt(1.25 * Screen.HEIGHT*Screen.HEIGHT - yText*yText));
+        var modSize = (qrSize/size - 0.1).toNumber();
+        var xStart  = (Screen.WIDTH - (size*modSize))/2;
         
         var x;
-        var y = 0.52 * Screen.HEIGHT - qrSize + yText;
+        var y = 0.515 * Screen.HEIGHT - qrSize + yText;
         for (var i=0; i<size; i++) {
             var row = matrix[i].toCharArray();
             x = xStart;
             for (var j=0; j<size; j++) {
-                if (row[j] != '0') {
-                    dc.fillRectangle(x, y, pixelSize, pixelSize);
-                }
-                x += pixelSize;
+                if (row[j] != '0') { dc.fillRectangle(x, y, modSize, modSize); }
+                x += modSize;
             }
-            y += pixelSize;
+            y += modSize;
         }
-
-        dc.drawText(0.5 * Screen.WIDTH, 0.7 * Screen.HEIGHT, Graphics.FONT_MEDIUM, id, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }
 
