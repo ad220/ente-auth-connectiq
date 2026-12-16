@@ -1,32 +1,76 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.Graphics;
 import Toybox.Application;
 
+using Helper.Screen as Screen;
 using Helper.UI as UI;
 
-class AuthMenu extends WatchUi.Menu2 {
+class AuthMenu extends WatchUi.View {
 
     public function initialize() {
-        Menu2.initialize({
-            :title      => Rez.Strings.AppName,
-            :footer     => "v0.0.1",
-        });
+        View.initialize();
+    }
 
-        addItem(new MenuItem(Rez.Strings.OpenVault, null, :open, null));
-        addItem(new MenuItem(Rez.Strings.SyncVault, null, :sync, null));
+    public function onLayout(dc as $.Toybox.Graphics.Dc) as Void {
+        setLayout([
+            new Bitmap({
+                :rezId  => Rez.Drawables.AppIcon,
+                :locX   => 0.20 * Screen.WIDTH,
+                :locY   => 0.22 * Screen.HEIGHT,
+            }),
+            new Text({
+                :text   => Rez.Strings.AppName,
+                :locX   => 0.460 * Screen.WIDTH,
+                :locY   => 0.315 * Screen.HEIGHT,
+                :font   => UI.THEME_FONT_LARGE,
+                :justification => Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER,
+            }),
+            new Bitmap({
+                :rezId  => Rez.Drawables.Up,
+                :locX   => 0.48 * Screen.WIDTH,
+                :locY   => 0.51 * Screen.HEIGHT,
+            }),
+            new Bitmap({
+                :rezId  => Rez.Drawables.Down,
+                :locX   => 0.48 * Screen.WIDTH,
+                :locY   => 0.84 * Screen.HEIGHT,
+            }),
+        ]);
+    }
+
+    public function onUpdate(dc as Dc) as Void {
+        UI.enableAA(dc);
+        View.onUpdate(dc);
+
+        dc.setColor(UI.THEME_COLOR_PRIM, UI.THEME_COLOR_BG);
+        dc.fillRoundedRectangle(0.15 * Screen.WIDTH, 0.595 * Screen.HEIGHT, \
+            0.7 * Screen.WIDTH, 0.19 * Screen.HEIGHT, 0.1 * Screen.HEIGHT);
+
+        dc.setColor(UI.THEME_COLOR_TXT, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(0.5 * Screen.WIDTH, 0.685 * Screen.HEIGHT, \
+            UI.THEME_FONT_MEDIUM, "", UI.JTEXT_MID);
     }
 }
 
-class AuthMenuDlgt extends WatchUi.Menu2InputDelegate {
+class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
 
     private var store as ByteArray?;
 
     public function initialize() {
-        Menu2InputDelegate.initialize();
+        BehaviorDelegate.initialize();
     }
 
-    public function onSelect(item as MenuItem) as Void {
-        method(item.getId() as Symbol).invoke();
+    public function onNextPage() as Boolean {
+        return true;
+    }
+
+    public function onPreviousPage() as Boolean {
+        return true;
+    }
+
+    public function onSelect() as Boolean {
+        return true;
     }
 
     public function open() as Void {
