@@ -49,9 +49,9 @@ class AuthMenuDlgt extends WatchUi.Menu2InputDelegate {
         var vaultBytes = vault.unlock();
         var providers = Vault.processVault(vaultBytes);
 
-        // switchToView(
-        //     new VaultView(providers), new VaultDlgt, SLIDE_LEFT
-        // );
+        switchToView(
+            new VaultView(providers), new VaultDlgt(), SLIDE_LEFT
+        );
     }
 
     public function sync() as Void {

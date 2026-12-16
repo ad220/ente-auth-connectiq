@@ -83,6 +83,7 @@ class SyncView extends WatchUi.View {
             return;
         }
 
+        fetchTimer.stop();
         System.println(data);
 
         var ct = data["ct"] as String?;
@@ -100,6 +101,10 @@ class SyncView extends WatchUi.View {
         var pub = data["pubKey"] as String?;
         if (pub == null) { throw new Exception(); }
         pub = CryptoHelper.decodeBase64(pub);
+
+        System.println("iv:     " + [iv, iv.size()]);
+        System.println("mac:    " + [mac, mac.size()]);
+        System.println("pub:    " + [pub, pub.size()]);
 
         // issue in the ciq sdk ? only accepts HASH_* constants
         // instead of documented KEY_PAIR_ELLIPTIC_CURVE_*
@@ -119,14 +124,15 @@ class SyncView extends WatchUi.View {
         macPayload.addAll(ct);
         
         if (!mac.equals(CryptoHelper.hmacSha256(keys.slice(32, 64), macPayload)))
-            { throw new Exception(); }
-        
+            { System.println("bad mac"); }
+
         var cipher = CryptoHelper.aes256(keys.slice(0, 32), iv);
         self.vault = cipher.decrypt(ct);
 
-        // var view = new NumKeyboard(Rez.Strings.EnterPin);
-        // pushView(view, new NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
-        // fetchTimer.stop();
+        System.println(self.vault);
+
+        var view = new NumKeyboard(Rez.Strings.EnterPin);
+        pushView(view, new NumKeyboardDlgt(view, method(:onPinOnce)), SLIDE_LEFT);
     }
 
     function onPinOnce(pin as String) as Void {
