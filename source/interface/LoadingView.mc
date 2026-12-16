@@ -61,7 +61,11 @@ class LoadingView extends WatchUi.View {
         dc.fillRoundedRectangle(0.26 * Screen.WIDTH, 0.65 * Screen.HEIGHT,
             0.48 * Screen.WIDTH * progress, 0.04 * Screen.HEIGHT, 0xFF);
 
-        if (progress >= 1.0) { callback.invoke(process); }
+        if (progress >= 1.0) {
+            callback.invoke(process);
+            return;
+        }
+
         loop();
     }
 

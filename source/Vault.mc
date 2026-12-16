@@ -83,8 +83,8 @@ class Vault {
 
         var res = [], elStart = 2, elEnd;
         for (var i=0; i<vault[1]; i++) {
-            elEnd = elStart + vault[elStart];
-            res.add(new Provider(vault.slice(elStart, elEnd)));
+            elEnd = elStart + 1 + vault[elStart];
+            res.add(new Provider(vault.slice(elStart + 1, elEnd)));
             elStart = elEnd;
         }
 

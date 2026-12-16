@@ -132,4 +132,10 @@ module CryptoHelper {
         }) as ByteArray;
     }
 
+    function bytesToString(bytes as Bytes) as String {
+        return StringUtil.convertEncodedString(bytes, {
+            :fromRepresentation => StringUtil.REPRESENTATION_BYTE_ARRAY,
+            :toRepresentation   => StringUtil.REPRESENTATION_STRING_PLAIN_TEXT
+        }) as String;
+    }
 }

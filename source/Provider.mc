@@ -17,14 +17,14 @@ class Provider {
         self.period     = serialized[2];
 
         var end_labels  = 4 + serialized[3];
-        var labels      = serialized.slice(4, end_labels);
-        var sep_idx     = labels.indexOf('@');
-        if (sep_idx != -1) {
-            self.user   = labels.slice(0, sep_idx).toString();
-            self.issuer = labels.slice(sep_idx + 1, null).toString();
+        var labels      = CryptoHelper.bytesToString(serialized.slice(4, end_labels));
+        var sep_idx     = labels.find("@");
+        if (sep_idx != null) {
+            self.user   = labels.substring(0, sep_idx) as String;
+            self.issuer = labels.substring(sep_idx + 1, labels.length()) as String;
         } else {
             self.user   = "";
-            self.issuer = labels.toString(); 
+            self.issuer = labels; 
         }
         self.secret     = serialized.slice(end_labels, null);
     }
