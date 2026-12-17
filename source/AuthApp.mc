@@ -22,8 +22,8 @@ module Helper {
 
 class AuthApp extends Application.AppBase {
 
-    (:api5)     const TIMER_PERIOD = 1000;
-    (:not_api5) const TIMER_PERIOD = 250;
+    (:sys6)     const TIMER_PERIOD = 1000;
+    (:not_sys6) const TIMER_PERIOD = 250;
     var timer as Helper.TimerPool.Controller;
 
     function initialize() {

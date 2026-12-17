@@ -1,0 +1,3 @@
+<drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <bitmap id="AppIcon"    filename="../drawables/app_x96.png"     scaleX="20%" scaleRelativeTo="screen" automaticPalette="true" />
+</drawables>

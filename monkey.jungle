@@ -2,3 +2,19 @@ project.manifest = manifest.xml
 
 base.sourcePath = source; tests
 base.excludeAnnotations = sort; timer_df; ui_defaults
+
+base.resourcePath = resources/drawables; resources/lang/eng
+
+round-218x218.resourcePath      = $(base.resourcePath); resources/scalable/round-218x218
+round-240x240.resourcePath      = $(base.resourcePath); resources/scalable/round-240x240
+round-260x260.resourcePath      = $(base.resourcePath); resources/scalable/round-260x260
+round-280x280.resourcePath      = $(base.resourcePath); resources/scalable/round-280x280
+round-360x360.resourcePath      = $(base.resourcePath); resources/scalable/round-360x360
+round-390x390.resourcePath      = $(base.resourcePath); resources/scalable/round-390x390
+round-416x416.resourcePath      = $(base.resourcePath); resources/scalable/round-416x416
+round-454x454.resourcePath      = $(base.resourcePath); resources/scalable/round-454x454
+
+round-466x466.resourcePath      = $(round-454x454.resourcePath)
+rectangle-240x240.resourcePath  = $(round-240x240.resourcePath)
+rectangle-320x360.resourcePath  = $(round-360x360.resourcePath)
+rectangle-448x486.resourcePath  = $(round-454x454.resourcePath)

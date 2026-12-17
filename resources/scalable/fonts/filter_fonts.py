@@ -1,0 +1,1 @@
+../../../libs/ad220-helper/scripts/filter_fonts.py
