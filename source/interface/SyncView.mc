@@ -139,8 +139,13 @@ class SyncView extends WatchUi.View {
     }
 
     function onPinOnce(pin as String) as Void {
+        if (pin.length() < 4) {
+            var notif = new UI.NotifView(Rez.Strings.InfoPinShort, UI.NOTIF_INFO);
+            pushView(notif, new UI.NotifDlgt(), SLIDE_DOWN);
+            return;
+        }
+
         self.pin = pin;
-        
         var view = new UI.NumKeyboard(Rez.Strings.ConfirmPin);
         switchToView(view, new UI.NumKeyboardDlgt(view, method(:onPinTwice)), SLIDE_LEFT);
     }

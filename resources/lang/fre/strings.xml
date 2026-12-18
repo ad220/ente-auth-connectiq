@@ -19,4 +19,5 @@
     <string id="ErrorTO">Délai écoulé\npour la synchronisation,\nveuillez rééssayer</string>
     <string id="ErrorPin">Mauvais code PIN</string>
     <string id="ErrorPinConfirm">Les codes PIN\nne correspondent pas</string>
+    <string id="InfoPinShort">Le code PIN doit avoir\nun minimum de 4 chiffres</string>
 </strings>

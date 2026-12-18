@@ -17,6 +17,8 @@
     <string id="ErrorQR">Could not register and\nfetch QR code, please retry.\nHTTP Error: </string>
     <string id="ErrorFetch">Unexpected error while\nfetching service for encrypted\npayload.\nHTTP Error: </string>
     <string id="ErrorTO">Sync with service timed out,\nplease retry</string>
+
     <string id="ErrorPin">Wrong PIN entered</string>
     <string id="ErrorPinConfirm">PIN doesn't match</string>
+    <string id="InfoPinShort">PIN should be at least\n4 digits long</string>
 </strings>

@@ -109,6 +109,8 @@ class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
     }
 
     public function onPinEntered(pin as String) as Void {
+        if (pin.length() == 0) { return; }
+
         var vault = new Vault(store as ByteArray, pin);
         store = null;
         switchToView(
