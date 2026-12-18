@@ -108,7 +108,7 @@ class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
         var vault = new Vault(store as ByteArray, pin);
         store = null;
         switchToView(
-            new UI.LoadingView(null, null, vault, method(:onPinProcessed)),
+            new UI.LoadingView(Rez.Strings.AppName, Rez.Drawables.LoadIcon, vault, method(:onPinProcessed)),
             new UI.LoadingDlgt(), SLIDE_LEFT
         );
     }
