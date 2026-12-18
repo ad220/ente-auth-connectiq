@@ -3,7 +3,7 @@ project.manifest = manifest.xml
 base.sourcePath = source; tests
 base.excludeAnnotations = sort; timer_df; ui_defaults
 
-base.resourcePath = resources/drawables; resources/lang/eng
+base.resourcePath = resources/drawables; resources/lang/eng; resources/settings
 base.lang.fre = resources/lang/fre
 
 round-218x218.resourcePath      = $(base.resourcePath); resources/scalable/round-218x218

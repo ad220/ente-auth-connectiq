@@ -3,7 +3,6 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 import Toybox.Graphics;
 
-const SYNC_PAGE_URL = "https://auth.ad220.fr";
 
 module Helper {
     module UI {

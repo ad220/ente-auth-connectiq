@@ -3,7 +3,6 @@ import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Math;
 import Toybox.Communications;
-import Toybox.Timer;
 
 using Toybox.Cryptography as Crypto;
 using Helper.Screen as Screen;
@@ -12,6 +11,7 @@ using Helper.UI as UI;
 
 class SyncView extends WatchUi.View {
 
+    private var pageUrl as String;
     private var matrix as Array<String>?;
     private var vault as ByteArray?;
     private var pin as String?;
@@ -24,6 +24,7 @@ class SyncView extends WatchUi.View {
 
     public function initialize() {
         View.initialize();
+        self.pageUrl = $.Toybox.Application.Properties.getValue("SyncPageUrl") as String;
 
         register();
     }
@@ -44,7 +45,7 @@ class SyncView extends WatchUi.View {
 
         self.id = CryptoHelper.genIdB32(pub);
 
-        var request = SYNC_PAGE_URL + "/#" + id;
+        var request = pageUrl + "/#" + id;
         System.println(request);
         Communications.makeWebRequest(
             request, 
@@ -61,7 +62,7 @@ class SyncView extends WatchUi.View {
 
     function fetch() as Void {
         Communications.makeWebRequest(
-            SYNC_PAGE_URL + "/api/sync/" + id, null,
+            pageUrl + "/api/sync/" + id, null,
             { :method       => Communications.HTTP_REQUEST_METHOD_GET },
             method(:onFetch)
         );
@@ -176,7 +177,7 @@ class SyncView extends WatchUi.View {
     function onLayout(dc as Dc) as Void {
         setLayout([
             new Text({
-                :text => loadResource(Rez.Strings.ScanQR) as String + SYNC_PAGE_URL,
+                :text => loadResource(Rez.Strings.ScanQR) as String + pageUrl,
                 :locX => 0.50 * Screen.WIDTH,
                 :locY => 0.67 * Screen.HEIGHT,
                 :font => UI.THEME_FONT_SMALL,

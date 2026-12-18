@@ -21,4 +21,8 @@
     <string id="ErrorPin">Wrong PIN entered</string>
     <string id="ErrorPinConfirm">PIN doesn't match</string>
     <string id="InfoPinShort">PIN should be at least\n4 digits long</string>
+
+    <!-- $$$ -->
+    <string id="SyncPageUrlTitle">Sync page URL</string>
+    <string id="SyncPageUrlPrompt">Base URL of the sync page (HTTPS)</string>
 </strings>
