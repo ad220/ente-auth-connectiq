@@ -1,6 +1,22 @@
 <strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <!-- $$$ Large Medium -->
     <string id="AppName">Auth</string>
 
-    <string id="OpenVault">Déverrouiller</string>
-    <string id="SyncVault">Synchroniser avec Ente</string>
+    <!-- $$$ Medium -->
+    <string id="Unlock">Déverrouiller</string>
+    <string id="Sync">Synchroniser</string>
+    <string id="ChangePIN">Changer le PIN</string>
+
+    <!-- $$$ Small -->
+    <string id="EnterPin">Entrer le PIN</string>
+    <string id="ConfirmPin">Confirmer</string>
+
+    <string id="ScanQR">Scanner le code ou ouvrir le lien:\n</string>
+
+    <string id="FirstSync">Synchroniser d'abord\navec ente</string>
+    <string id="ErrorQR">Impossible de s'enregistrer\net de récupérer le QR code\nveuillez rééssayer.\nErreur HTTP: </string>
+    <string id="ErrorFetch">Erreur inattendue\nen essayant de récupérer le\ncontenu chiffré.\nErreur HTTP: </string>
+    <string id="ErrorTO">Délai écoulé\npour la synchronisation,\nveuillez rééssayer</string>
+    <string id="ErrorPin">Mauvais code PIN</string>
+    <string id="ErrorPinConfirm">Les codes PIN\nne correspondent pas</string>
 </strings>
