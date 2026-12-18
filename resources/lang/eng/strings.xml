@@ -13,9 +13,10 @@
 
     <string id="ScanQR">Scan QR or open link:\n</string>
 
+    <string id="FirstSync">Sync with ente first</string>
     <string id="ErrorQR">Could not register and\nfetch QR code, please retry.\nHTTP Error: </string>
     <string id="ErrorFetch">Unexpected error while\nfetching service for encrypted\npayload.\nHTTP Error: </string>
     <string id="ErrorTO">Sync with service timed out,\nplease retry</string>
-    <string id="ErrorPin">Wrong PIN entered.</string>
+    <string id="ErrorPin">Wrong PIN entered</string>
     <string id="ErrorPinConfirm">PIN doesn't match</string>
 </strings>

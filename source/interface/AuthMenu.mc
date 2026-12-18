@@ -98,7 +98,11 @@ class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
 
     public function unlock() as Void {
         store = Application.Storage.getValue("store") as ByteArray?;
-        if (store == null or store.size() < 72) { return; }
+        if (store == null or store.size() < 72) {
+            var notif = new UI.NotifView(Rez.Strings.FirstSync, UI.NOTIF_ERROR);
+            pushView(notif, new UI.NotifDlgt(), SLIDE_DOWN);
+            return;
+        }
 
         var view = new UI.NumKeyboard(Rez.Strings.EnterPin);
         pushView(view, new UI.NumKeyboardDlgt(view, method(:onPinEntered)), SLIDE_LEFT);
