@@ -8,11 +8,25 @@ using Helper.UI as UI;
 
 class AuthMenu extends WatchUi.View {
 
+    enum Intent {
+        INTENT_UNLOCK,
+        INTENT_SYNC,
+        INTENT_CHANGEPIN,
+    }
+
+    private const labels = [
+        loadResource(Rez.Strings.Unlock) as String,
+        loadResource(Rez.Strings.Sync) as String,
+        loadResource(Rez.Strings.ChangePIN) as String,
+    ];
+
+    var currentIntent as Intent = INTENT_UNLOCK;
+
     public function initialize() {
         View.initialize();
     }
 
-    public function onLayout(dc as $.Toybox.Graphics.Dc) as Void {
+    public function onLayout(dc as Dc) as Void {
         setLayout([
             new Bitmap({
                 :rezId  => Rez.Drawables.AppIcon,
@@ -49,31 +63,40 @@ class AuthMenu extends WatchUi.View {
 
         dc.setColor(UI.THEME_COLOR_TXT, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0.5 * Screen.WIDTH, 0.685 * Screen.HEIGHT, \
-            UI.THEME_FONT_MEDIUM, "", UI.JTEXT_MID);
+            UI.THEME_FONT_MEDIUM, labels[currentIntent], UI.JTEXT_MID);
     }
 }
 
 class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
 
     private var store as ByteArray?;
+    private var menu as AuthMenu;
 
-    public function initialize() {
+    public function initialize(menu as AuthMenu) {
         BehaviorDelegate.initialize();
+        self.menu = menu;
     }
 
     public function onNextPage() as Boolean {
+        menu.currentIntent = ((menu.currentIntent + 1) % 3) as AuthMenu.Intent;
+        requestUpdate();
         return true;
     }
 
     public function onPreviousPage() as Boolean {
+        menu.currentIntent = ((menu.currentIntent + 2) % 3) as AuthMenu.Intent;
+        requestUpdate();
         return true;
     }
 
     public function onSelect() as Boolean {
+        if      (menu.currentIntent == AuthMenu.INTENT_UNLOCK)      { unlock(); }
+        else if (menu.currentIntent == AuthMenu.INTENT_SYNC)        { sync(); }
+        // else if (menu.currentIntent == AuthMenu.INTENT_CHANGEPIN)   { changePin(); }
         return true;
     }
 
-    public function open() as Void {
+    public function unlock() as Void {
         store = Application.Storage.getValue("store") as ByteArray?;
         if (store == null or store.size() < 72) { return; }
 
@@ -107,4 +130,8 @@ class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
     public function sync() as Void {
         pushView(new SyncView(), new SyncDlgt(), SLIDE_LEFT);
     }
+
+    // public function changePin() as Void {
+
+    // }
 }

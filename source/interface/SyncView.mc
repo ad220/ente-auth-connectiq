@@ -68,9 +68,6 @@ class SyncView extends WatchUi.View {
     }
 
     function onError(msg as ResourceId, code as String or Number) as Void {
-        if (fetchTimer != null)     { fetchTimer.stop(); }
-        if (fetchTimeout != null)   { fetchTimeout.stop(); }
-
         switchToView(
             new UI.NotifView(loadResource(msg) as String + code, UI.NOTIF_ERROR),
             new UI.NotifDlgt(),
@@ -172,15 +169,15 @@ class SyncView extends WatchUi.View {
         setLayout([
             new Text({
                 :text => loadResource(Rez.Strings.ScanQR) as String + SYNC_PAGE_URL,
-                :locX => 0.500 * Screen.WIDTH,
-                :locY => 0.650 * Screen.HEIGHT,
+                :locX => 0.50 * Screen.WIDTH,
+                :locY => 0.67 * Screen.HEIGHT,
                 :font => UI.THEME_FONT_SMALL,
                 :justification => UI.JTEXT_MID,
             }),
             new Text({
                 :text => id.substring(0, 4) + " " + id.substring(4, 8),
-                :locX => 0.500 * Screen.WIDTH,
-                :locY => 0.825 * Screen.HEIGHT,
+                :locX => 0.50 * Screen.WIDTH,
+                :locY => 0.84 * Screen.HEIGHT,
                 :font => UI.THEME_FONT_MEDIUM,
                 :justification => UI.JTEXT_MID,
             }),
@@ -210,6 +207,11 @@ class SyncView extends WatchUi.View {
             }
             y += modSize;
         }
+    }
+
+    function onHide() as Void {
+        if (fetchTimer != null)     { fetchTimer.stop(); }
+        if (fetchTimeout != null)   { fetchTimeout.stop(); }
     }
 }
 
