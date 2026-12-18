@@ -9,7 +9,7 @@ python3 filter_fonts.py ../../
 
 
 filter_cfg = {
-    "Small": [" :/.0123456789abcdefghijklmnopqrstuvwxyz"],
+    "Small": [" :/.-_0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"],
     "Medium": [" <!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZi"],
     "Large": [""],
 }

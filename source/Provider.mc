@@ -1,10 +1,11 @@
 import Toybox.Lang;
+import Toybox.WatchUi;
+import Toybox.Graphics;
 
 
-class Provider {
+using Helper.UI as UI;
+class ProviderItem extends WatchUi.CustomMenuItem{
     var secret as Bytes;
-    var user as String;
-    var issuer as String;
 
     var algo as Number;
     var digits as Number;
@@ -12,6 +13,8 @@ class Provider {
 
     // [version, count, [len, algo, digits, period, len_account, "account@issuer", secret]b]b
     public function initialize(serialized as Bytes) {
+        CustomMenuItem.initialize(null, {});
+
         self.algo       = serialized[0];
         self.digits     = serialized[1];
         self.period     = serialized[2];
@@ -20,18 +23,31 @@ class Provider {
         var labels      = CryptoHelper.bytesToString(serialized.slice(4, end_labels));
         var sep_idx     = labels.find("@");
         if (sep_idx != null) {
-            self.user   = labels.substring(0, sep_idx) as String;
-            self.issuer = labels.substring(sep_idx + 1, labels.length()) as String;
+            mLabel      = labels.substring(sep_idx + 1, labels.length()) as String;
+            mSubLabel   = labels.substring(0, sep_idx) as String;
         } else {
-            self.user   = "";
-            self.issuer = labels; 
+            mLabel      = labels;
         }
         self.secret     = serialized.slice(end_labels, null);
     }
 
+    public function draw(dc as Dc) as Void {
+        var w = dc.getWidth(), h = dc.getHeight();
+
+        dc.setColor(UI.THEME_COLOR_TXT, UI.THEME_COLOR_BG);
+        dc.drawText(w * 0.05, h * 0.65, UI.THEME_FONT_MEDIUM, mIdentifier,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(w * 0.05, h * 0.20, UI.THEME_FONT_SMALL, mLabel,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor(0xAAAAAA, UI.THEME_COLOR_BG);
+        dc.drawText(w * 0.95, h * 0.20, UI.THEME_FONT_SMALL, mSubLabel,
+            Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
 
     // implementation of TOTP: https://www.rfc-editor.org/info/rfc6238/
-    public function getTOTP() as String {
+    public function updateTOTP() as Void {
         if (algo != 1) { throw new InvalidValueException("unsupported hash algorithm"); }
 
         var time = Time.now().value() / period;
@@ -52,7 +68,9 @@ class Provider {
             | (code[offset+2] & 0xff) << 8
             | (code[offset+3] & 0xff);
 
-        return code.format("%010d").substring(10 - digits, 10) as String;
+        code = code.format("%010d");
+        mIdentifier = code.substring(10 - digits, 10 - digits/2) as String + " "
+                    + code.substring(10 - digits/2, 10) as String;
     }
 
 }

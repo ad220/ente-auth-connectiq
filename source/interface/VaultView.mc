@@ -3,22 +3,22 @@ import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Timer;
 
-class VaultView extends WatchUi.Menu2 {
 
-    var providers as Array<Provider>;
+using Helper.Screen as Screen;
+using Helper.UI as UI;
+
+class VaultView extends WatchUi.CustomMenu {
+
     (:initialized) var updateTimer as Helper.TimerPool.Callback;
 
-    public function initialize(providers as Array<Provider>) {
-        Menu2.initialize({
-            :title      => "Vault",
-        });
+    public function initialize(providers as Array<ProviderItem>) {
+        CustomMenu.initialize(
+            Screen.HEIGHT * 3 / 10,
+            UI.THEME_COLOR_BG,
+            {:title => new VaultViewTitle()}
+        );
 
-        self.providers = providers;
-
-        var size = providers.size();
-        for (var i=0; i<size; i++) {
-            Menu2.addItem(new MenuItem("", "", null, null));
-        }
+        mItems = providers as Array<MenuItem>;
     }
 
     public function onShow() as Void {
@@ -27,12 +27,9 @@ class VaultView extends WatchUi.Menu2 {
     }
 
     public function update() as Void {
-        var size = providers.size();
+        var size = mItems.size();
         for (var i=0; i<size; i++) {
-            var item = mItems[i];
-            var provider = providers[i];
-            item.setLabel(provider.getTOTP());
-            item.setSubLabel(provider.issuer);
+            (mItems[i] as ProviderItem).updateTOTP();
         }
         requestUpdate();
     }
@@ -50,5 +47,24 @@ class VaultDlgt extends WatchUi.Menu2InputDelegate {
 
     public function onBack() {
         popView(SLIDE_RIGHT);
+    }
+}
+
+class VaultViewTitle extends WatchUi.Drawable {
+
+    const icon = loadResource(Rez.Drawables.LoadIcon) as BitmapResource;
+
+    function initialize() {
+        Drawable.initialize({});
+        identifier = loadResource(Rez.Strings.AppName);
+    }
+
+    function draw(dc as Dc) as Void {
+        var halfW = dc.getWidth() / 2, halfH = dc.getHeight() / 2;
+
+        dc.setColor(UI.THEME_COLOR_TXT, UI.THEME_COLOR_BG);
+        dc.drawBitmap(halfW - 0.2 * Screen.WIDTH, halfH - 0.05 * Screen.HEIGHT, icon);
+        dc.drawText(halfW - 0.0 * Screen.WIDTH, halfH + 0.02 * Screen.HEIGHT,
+            UI.THEME_FONT_MEDIUM, identifier, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

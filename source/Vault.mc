@@ -77,14 +77,14 @@ class Vault {
     }
 
     (:inline)
-    static function processVault(vault as Bytes) as Array<Provider> {
+    static function processVault(vault as Bytes) as Array<ProviderItem> {
         if (vault[0] != 1)
             { throw new Lang.InvalidValueException("Incorrect vault version, please resync"); }
 
         var res = [], elStart = 2, elEnd;
         for (var i=0; i<vault[1]; i++) {
             elEnd = elStart + 1 + vault[elStart];
-            res.add(new Provider(vault.slice(elStart + 1, elEnd)));
+            res.add(new ProviderItem(vault.slice(elStart + 1, elEnd)));
             elStart = elEnd;
         }
 

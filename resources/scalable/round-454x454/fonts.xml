@@ -1,5 +1,5 @@
 <fonts xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
-    <font id="Small"    filename="../fonts/medium/outfit_medium_35.fnt" antialias="true" filter=" ',./0123456789:CEHINPQRSTUWabcdefghijklmnopqrstuvwxyz"/>
+    <font id="Small"    filename="../fonts/medium/outfit_medium_35.fnt" antialias="true" filter=" ',-./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz"/>
     <font id="Medium"   filename="../fonts/semibold/outfit_semi_49.fnt" antialias="true" filter=" !0123456789&lt;ABCDEFGHIJKLMNOPQRSTUVWXYZaceghiklnotuwy"/>
     <font id="Large"    filename="../fonts/bold/outfit_bold_84.fnt"     antialias="true" filter="Auth"/>
 </fonts>
