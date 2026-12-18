@@ -16,6 +16,7 @@ module Helper {
         const THEME_FONT_SMALL      = WatchUi.loadResource(Rez.Fonts.Small) as FontResource;
         const THEME_FONT_MEDIUM     = WatchUi.loadResource(Rez.Fonts.Medium) as FontResource;
         const THEME_FONT_LARGE      = WatchUi.loadResource(Rez.Fonts.Large) as FontResource;
+        const THEME_FONT_NUM        = WatchUi.loadResource(Rez.Fonts.Num) as FontResource;
     }
 }
 

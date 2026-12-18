@@ -35,7 +35,7 @@ class ProviderItem extends WatchUi.CustomMenuItem{
         var w = dc.getWidth(), h = dc.getHeight();
 
         dc.setColor(UI.THEME_COLOR_TXT, UI.THEME_COLOR_BG);
-        dc.drawText(w * 0.05, h * 0.65, UI.THEME_FONT_MEDIUM, mIdentifier,
+        dc.drawText(w * 0.05, h * 0.65, UI.THEME_FONT_NUM, mIdentifier,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.drawText(w * 0.05, h * 0.20, UI.THEME_FONT_SMALL, mLabel,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);

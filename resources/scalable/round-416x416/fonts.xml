@@ -2,4 +2,5 @@
     <font id="Small"    filename="../fonts/medium/outfit_medium_32.fnt" antialias="true" filter=" ',-./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzé"/>
     <font id="Medium"   filename="../fonts/semibold/outfit_semi_45.fnt" antialias="true" filter=" !0123456789&lt;ABCDEFGHIJKLMNOPQRSTUVWXYZaceghiklnorstuvwyé"/>
     <font id="Large"    filename="../fonts/bold/outfit_bold_77.fnt"     antialias="true" filter="Ahtu"/>
+    <font id="Num"      filename="../fonts/xbold/outfit_xbold_58.fnt"   antialias="true" filter=" 0123456789"/>
 </fonts>

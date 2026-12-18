@@ -155,7 +155,10 @@ class SyncView extends WatchUi.View {
         }
 
         var vault = new Vault([]b, pin);
-        switchToView(new UI.LoadingView(null, null, vault, method(:onPinProcessed)), new UI.LoadingDlgt(), SLIDE_LEFT);
+        switchToView(
+            new UI.LoadingView(Rez.Strings.AppName, Rez.Drawables.LoadIcon, vault, method(:onPinProcessed)),
+            new UI.LoadingDlgt(), SLIDE_LEFT
+        );
     }
 
     function onPinProcessed(vault as Vault) as Void {
