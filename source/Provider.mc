@@ -2,8 +2,9 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 import Toybox.Graphics;
 
-
+using Helper.Screen as Screen;
 using Helper.UI as UI;
+
 class ProviderItem extends WatchUi.CustomMenuItem{
     var secret as Bytes;
 
@@ -33,15 +34,16 @@ class ProviderItem extends WatchUi.CustomMenuItem{
 
     public function draw(dc as Dc) as Void {
         var w = dc.getWidth(), h = dc.getHeight();
+        var margin = 0.15 * Screen.WIDTH - Screen.WIDTH + w;
 
-        dc.setColor(UI.THEME_COLOR_TXT, UI.THEME_COLOR_BG);
-        dc.drawText(w * 0.05, h * 0.65, UI.THEME_FONT_NUM, mIdentifier,
+        dc.setColor(UI.THEME_COLOR_TXT, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(margin, h * 0.65, UI.THEME_FONT_NUM, mIdentifier,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(w * 0.05, h * 0.20, UI.THEME_FONT_SMALL, mLabel,
+        dc.drawText(margin, h * 0.20, UI.THEME_FONT_SMALL, mLabel,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        dc.setColor(0xAAAAAA, UI.THEME_COLOR_BG);
-        dc.drawText(w * 0.95, h * 0.20, UI.THEME_FONT_SMALL, mSubLabel,
+        dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w * 0.91, h * 0.20, UI.THEME_FONT_SMALL, mSubLabel,
             Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
