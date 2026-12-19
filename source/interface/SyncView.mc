@@ -25,8 +25,6 @@ class SyncView extends WatchUi.View {
     public function initialize() {
         View.initialize();
         self.pageUrl = $.Toybox.Application.Properties.getValue("SyncPageUrl") as String;
-
-        register();
     }
 
     (:inline)
@@ -175,6 +173,8 @@ class SyncView extends WatchUi.View {
     }
 
     function onLayout(dc as Dc) as Void {
+        if (matrix == null) { register(); }
+
         setLayout([
             new Text({
                 :text => loadResource(Rez.Strings.ScanQR) as String + pageUrl,
