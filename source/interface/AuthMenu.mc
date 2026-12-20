@@ -113,10 +113,7 @@ class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
 
         var vault = new Vault(store as ByteArray, pin);
         store = null;
-        switchToView(
-            new UI.LoadingView(Rez.Strings.AppName, Rez.Drawables.LoadIcon, vault, method(:onPinProcessed)),
-            new UI.LoadingDlgt(), SLIDE_LEFT
-        );
+        CryptoHelper.processPin(vault, method(:onPinProcessed));
     }
 
     public function onPinProcessed(vault as Vault) as Void {

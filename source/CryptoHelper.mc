@@ -1,9 +1,10 @@
 import Toybox.Lang;
 import Toybox.Time;
 import Toybox.StringUtil;
+import Toybox.WatchUi;
 
 typedef Bytes as ByteArray;
-
+using Helper.UI as UI;
 
 module CryptoHelper {
 
@@ -14,7 +15,6 @@ module CryptoHelper {
         return []b.addAll(s.toCharArray() as Array);
     }
 
-    (:glance)
     function hash(data as Bytes, algo as Crypto.HashAlgorithm) as Bytes {
         var sha1 = new Crypto.Hash({:algorithm => algo});
         sha1.update(data);
@@ -22,7 +22,6 @@ module CryptoHelper {
     }
 
     // implementation of https://tools.ietf.org/html/rfc2104
-    (:glance)
     function hmacSHA1(key as Bytes, message as Bytes) as Bytes {
         var BS = 64;
         if (key.size() > BS) {
@@ -138,5 +137,20 @@ module CryptoHelper {
             :fromRepresentation => StringUtil.REPRESENTATION_BYTE_ARRAY,
             :toRepresentation   => StringUtil.REPRESENTATION_STRING_PLAIN_TEXT
         }) as String;
+    }
+
+    (:inline :sys6)
+    function processPin(vault as Vault, callback as Method(p as UI.LoadingProcess) as Void) as Void {
+        WatchUi.switchToView(
+            new UI.LoadingView(Rez.Strings.AppName, Rez.Drawables.LoadIcon, vault, callback),
+            new UI.LoadingDlgt(), WatchUi.SLIDE_LEFT
+        );
+    }
+
+    (:inline :not_sys6)
+    function processPin(vault as Vault, callback as Method(p as UI.LoadingProcess) as Void) as Void {
+        var view = new UI.LoadingView(Rez.Strings.AppName, Rez.Drawables.LoadIcon, vault, callback);
+        view.setTimer(getApp().timer);
+        WatchUi.switchToView(view, new UI.LoadingDlgt(), WatchUi.SLIDE_LEFT);
     }
 }

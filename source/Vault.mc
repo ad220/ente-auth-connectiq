@@ -81,7 +81,6 @@ class Vault {
         $.Toybox.Application.Storage.setValue("store", store);
     }
 
-    (:inline)
     static function processVault(vault as Bytes) as Array<ProviderItem> {
         if (vault[0] != 1)
             { throw new Lang.InvalidValueException("Incorrect vault version, please resync"); }

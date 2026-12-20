@@ -24,16 +24,16 @@ class AuthApp extends Application.AppBase {
 
     (:sys6)     const TIMER_PERIOD = 1000;
     (:not_sys6) const TIMER_PERIOD = 250;
-    var timer as Helper.TimerPool.Controller;
+
+    (:initialized) var timer as Helper.TimerPool.Controller;
 
     function initialize() {
         AppBase.initialize();
-
-        self.timer = new Helper.TimerPool.Controller(TIMER_PERIOD);
     }
 
     // onStart() is called on application start up
     function onStart(state as Dictionary?) as Void {
+        timer = new Helper.TimerPool.Controller(TIMER_PERIOD);
     }
 
     // onStop() is called when your application is exiting
