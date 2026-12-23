@@ -2,7 +2,7 @@
 
 End-to-end encrypted authenticator app which synchronizes with an Ente account.
 
-It uses a [communication bridge]() to log into your Ente account. Your credentials stay in your browser and are never sent to the bridge or the watch, only to the configured Ente API endpoint. Then, the authenticator data is stored offline on the watch, encrypted by your PIN.
+It uses a [communication bridge](https://github.com/ad220/ente-auth-sync) to log into your Ente account. Your credentials stay in your browser and are never sent to the bridge or the watch, only to the configured Ente API endpoint. Then, the authenticator data is stored offline on the watch, encrypted by your PIN.
 
 ## Disclaimer
 
@@ -49,7 +49,7 @@ The vault data is stored encrypted on your watch. However, it is *only* ciphered
 
 Estimates assume an attacker with your device running PBKDF2-HMAC-SHA256 at roughly 6 million guesses per second with one high-end GPU, with half the keyspace searched on average.
 
-> [!WARNING] Forgot your PIN ?
+> [!WARNING]
 > With an encrypted vault, loosing your PIN means loosing the access to your data with no way of getting them back (unless you hack into your own watch ^^). However, you can still resync your watch with your Ente account and set a new PIN.
 
 ## Self-hosted bridge
@@ -63,6 +63,9 @@ By default, the app will use `auth.ad220.fr` as the [sync service](). If you pre
 ![](documentation/vault.png)
 
 ## Changelog
+
+### v0.2
+- add support for most devices with API level 3.1.0+
 
 ### v0.1
 - first version
