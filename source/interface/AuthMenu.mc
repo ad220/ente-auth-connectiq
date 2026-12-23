@@ -125,9 +125,7 @@ class AuthMenuDlgt extends WatchUi.BehaviorDelegate {
         }
         var providers = Vault.processVault(vault);
 
-        switchToView(
-            new VaultView(providers), new VaultDlgt(), SLIDE_LEFT
-        );
+        switchToView(new VaultView(providers), new VaultDlgt(), SLIDE_LEFT);
     }
 
     public function sync() as Void {

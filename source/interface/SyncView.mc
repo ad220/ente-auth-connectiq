@@ -43,10 +43,9 @@ class SyncView extends WatchUi.View {
 
         self.id = CryptoHelper.genIdB32(pub);
 
-        var request = pageUrl + "/#" + id;
-        System.println(request);
+        System.println(pageUrl + "/#" + id);
         Communications.makeWebRequest(
-            request, 
+            pageUrl + "/api/pair", 
             {"pub" => pub64},
             {
                 :method       => Communications.HTTP_REQUEST_METHOD_POST,
